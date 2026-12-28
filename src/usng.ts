@@ -1272,6 +1272,27 @@ extend(Converter.prototype, {
     const usngp: any = {};
 
     this.parseUSNG_str(usngStr_input, usngp);
+    // A grid zone alone has no 100 km square to convert to UTM coordinates.
+    if (getCenter && !usngp.sq1 && usngp.zone >= 1 && usngp.zone <= 60) {
+      const band = this.zoneLetterLats(usngp.let);
+      if (band) {
+        const zone = this.zoneNumberLons(usngp.zone);
+        // Mirror the exceptional zone widths in getZoneNumber.
+        if (usngp.let === 'V') {
+          if (usngp.zone === 31) zone.east = 3;
+          if (usngp.zone === 32) zone.west = 3;
+        } else if (usngp.let === 'X') {
+          if (usngp.zone === 31) zone.east = 9;
+          if (usngp.zone === 33) { zone.west = 9; zone.east = 21; }
+          if (usngp.zone === 35) { zone.west = 21; zone.east = 33; }
+          if (usngp.zone === 37) zone.west = 33;
+        }
+        // zoneLetterLats leaves a small gap at the equator.
+        const south = usngp.let === 'N' ? 0 : band.south;
+        const north = usngp.let === 'M' ? 0 : band.north;
+        return { lat: (south + north) / 2, lon: (zone.west + zone.east) / 2 };
+      }
+    }
     const coords: any = {};
 
     // convert USNG coords to UTM; this routine counts digits and sets precision
