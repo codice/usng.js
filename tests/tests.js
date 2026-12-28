@@ -2587,6 +2587,14 @@ describe('Convert Lat/Lon to UTM', function(){
 
     });
     describe('USNGtoLL', function(){
+      it('centers a grid zone even without a square or numerical coordinates', function(){
+        chai.assert.deepEqual(converter.USNGtoLL('4Q', true), {lat: 20, lon: -159});
+        chai.assert.deepEqual(converter.USNGtoLL('17S', true), {lat: 36, lon: -81});
+        chai.assert.deepEqual(converter.USNGtoLL('56h', true), {lat: -36, lon: 153});
+        chai.assert.deepEqual(converter.USNGtoLL('31V', true), {lat: 60, lon: 1.5});
+        chai.assert.deepEqual(converter.USNGtoLL('33X', true), {lat: 78, lon: 15});
+      });
+
       it('should return 38.8895 -77.0352', function(){
         var usng = "18S UJ 23487 06483";
         var lat = 38.8895;
